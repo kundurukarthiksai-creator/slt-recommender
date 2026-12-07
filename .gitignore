@@ -1,0 +1,13 @@
+# MovieLens data must be downloaded separately; do not redistribute it.
+data/
+*.zip
+*.data
+*.csv
+!results/results.csv
+!results/best_curve.csv
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.env
+.env.*
+.venv/

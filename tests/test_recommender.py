@@ -29,6 +29,18 @@ class RecommenderTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             rmse([1], [1, 2])
 
+    def test_metric_rejects_nonfinite_values_before_clipping(self):
+        for actual, predicted in (([5], [np.inf]), ([3], [np.nan]), ([np.nan], [3])):
+            with self.subTest(actual=actual, predicted=predicted):
+                with self.assertRaisesRegex(ValueError, 'finite'):
+                    rmse(actual, predicted)
+
+    def test_model_rejects_nonfinite_regularization_and_learning_rate(self):
+        for reg, learning_rate in ((np.nan, .01), (np.inf, .01), (.1, np.nan), (.1, np.inf)):
+            with self.subTest(reg=reg, learning_rate=learning_rate):
+                with self.assertRaisesRegex(ValueError, 'finite'):
+                    MatrixFactorization(1, 1, 1, reg, learning_rate=learning_rate)
+
     def test_training_keeps_unseen_item_zero_and_runs(self):
         users = np.array([0, 0, 0, 1, 1, 1]); items = np.array([0, 0, 1, 0, 0, 1])
         ratings = np.array([4., 5., 3., 4., 4., 2.])

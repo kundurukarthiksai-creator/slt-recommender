@@ -18,8 +18,9 @@ class MatrixFactorization:
     """
 
     def __init__(self, n_users, n_items, dimension, reg, seed=42, learning_rate=0.01):
-        if dimension < 1 or reg < 0 or learning_rate <= 0:
-            raise ValueError("dimension must be positive, reg nonnegative and learning rate positive.")
+        if (dimension < 1 or not np.isfinite(reg) or reg < 0
+                or not np.isfinite(learning_rate) or learning_rate <= 0):
+            raise ValueError("dimension must be positive, reg finite and nonnegative, and learning rate finite and positive.")
         self.n_users, self.n_items = int(n_users), int(n_items)
         self.dimension, self.reg, self.learning_rate = int(dimension), float(reg), float(learning_rate)
         self.rng = np.random.default_rng(seed)

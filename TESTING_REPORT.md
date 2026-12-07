@@ -59,7 +59,7 @@ The command `python -m unittest discover -s tests -v` passed **8 tests** on syst
 
 An independent finite-difference check of the mini-batch gradient, including repeated user/item indices, agreed with the implementation to a maximum absolute error of approximately 1.24 × 10⁻¹¹. The MovieLens file contains no duplicate user–movie pairs. The validation-selected checkpoints and saved grid values were independently checked against the run.
 
-A fresh anonymous clone of the public GitHub repository passed the then-current six-test suite before the two additional robustness tests were added. The current eight-test suite passed locally. The [GitHub Actions workflow](https://github.com/kundurukarthiksai-creator/slt-recommender/actions) runs the test suite on Python 3.12 for pushes and pull requests.
+A fresh anonymous clone of the public GitHub repository passed all eight tests using system Python. The [GitHub Actions workflow](https://github.com/kundurukarthiksai-creator/slt-recommender/actions) also runs the suite on Python 3.12 for pushes and pull requests; the [run testing the robustness fixes](https://github.com/kundurukarthiksai-creator/slt-recommender/actions/runs/47941236803) passed.
 
 ## Report and repository checks
 

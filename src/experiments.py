@@ -7,7 +7,6 @@ from __future__ import annotations
 import argparse
 import csv
 import json
-import platform
 import time
 from pathlib import Path
 
@@ -47,6 +46,15 @@ def make_figures(rows, winner, outdir):
     ax.set_xticks(DIMENSIONS); ax.legend(); ax.grid(alpha=.25)
     fig.savefig(outdir / 'dimension_regularization.png', dpi=160); plt.close(fig)
 
+    fig, ax = plt.subplots(figsize=(7.2, 4.6), constrained_layout=True)
+    for reg in REGULARIZATION:
+        subset = [next(r for r in rows if r['dimension'] == dim and r['regularization'] == reg) for dim in DIMENSIONS]
+        ax.plot(DIMENSIONS, [r['test_rmse'] for r in subset], marker='o', label=f'λ = {reg}')
+    ax.set(xlabel='Latent dimension', ylabel='Test RMSE',
+           title='Exploratory test RMSE after validation selection')
+    ax.set_xticks(DIMENSIONS); ax.legend(); ax.grid(alpha=.25)
+    fig.savefig(outdir / 'test_grid.png', dpi=160); plt.close(fig)
+
     history = winner['history']
     fig, ax = plt.subplots(figsize=(7.2, 4.6), constrained_layout=True)
     ax.plot([h['epoch'] for h in history], [h['train_rmse'] for h in history], label='Training')
@@ -62,7 +70,7 @@ def run(data_path, outdir, *, seed=42, epochs=60, patience=7, batch_size=256, le
     users, items, ratings = load_ratings(data_path)
     train, valid, test = split_by_user(users, seed)
     nu, ni = int(users.max()) + 1, int(items.max()) + 1
-    rows, winner, winner_model = [], None, None
+    rows, models, winner, winner_model = [], [], None, None
     for dim in DIMENSIONS:
         for reg in REGULARIZATION:
             model = MatrixFactorization(nu, ni, dim, reg, seed, learning_rate)
@@ -71,14 +79,20 @@ def run(data_path, outdir, *, seed=42, epochs=60, patience=7, batch_size=256, le
                    'train_rmse': fit['train_rmse'], 'validation_rmse': fit['validation_rmse'],
                    'validation_minus_train': fit['validation_rmse'] - fit['train_rmse']}
             rows.append(row)
+            models.append(model)
             print(f"k={dim:2} reg={reg:<4} epoch={fit['best_epoch']:2} train={fit['train_rmse']:.6f} validation={fit['validation_rmse']:.6f}", flush=True)
             if winner is None or fit['validation_rmse'] < winner['validation_rmse']:
                 winner = dict(row, history=fit['history']); winner_model = model
 
-    # Test rows are accessed only after all configurations and the best epoch
-    # are selected using validation. Their scores do not tune the model.
+    # All configurations and the winning checkpoint are fixed using validation
+    # before any test score is calculated. Post-selection grid scores are
+    # descriptive only and cannot be used to reselect the winner.
     assert winner is not None and winner_model is not None
-    selected_test = rmse(ratings[test], winner_model.predict(users[test], items[test]))
+    for row, model in zip(rows, models):
+        row['test_rmse'] = rmse(ratings[test], model.predict(users[test], items[test]))
+    selected_test = next(row['test_rmse'] for row in rows
+                         if row['dimension'] == winner['dimension']
+                         and row['regularization'] == winner['regularization'])
     global_mean = float(np.mean(ratings[train]))
     baseline_test = rmse(ratings[test], np.full(len(test), global_mean))
     counts = np.bincount(items[train], minlength=ni)
@@ -99,6 +113,8 @@ def run(data_path, outdir, *, seed=42, epochs=60, patience=7, batch_size=256, le
         'selection': {'dimension': winner['dimension'], 'regularization': winner['regularization'],
                       'best_epoch': winner['best_epoch'], 'train_rmse': winner['train_rmse'],
                       'validation_rmse': winner['validation_rmse'], 'test_rmse': selected_test},
+        'test_grid_note': ('All test-grid values were computed only after validation selected the winner; '
+                           'they are exploratory descriptions, not a basis for re-selection.'),
         'baseline': {'name': 'global training rating mean', 'value': global_mean, 'test_rmse': baseline_test},
         'grid': rows,
         'duration_seconds': time.monotonic()-start,

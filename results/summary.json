@@ -41,6 +41,7 @@
     "validation_rmse": 0.9202799340061298,
     "test_rmse": 0.9227049643756056
   },
+  "test_grid_note": "All test-grid values were computed only after validation selected the winner; they are exploratory descriptions, not a basis for re-selection.",
   "baseline": {
     "name": "global training rating mean",
     "value": 3.5334653465346535,
@@ -53,7 +54,8 @@
       "best_epoch": 17,
       "train_rmse": 0.8401694141797068,
       "validation_rmse": 0.9395181464228842,
-      "validation_minus_train": 0.09934873224317742
+      "validation_minus_train": 0.09934873224317742,
+      "test_rmse": 0.9424573807815096
     },
     {
       "dimension": 5,
@@ -61,7 +63,8 @@
       "best_epoch": 37,
       "train_rmse": 0.8376850623452561,
       "validation_rmse": 0.9266411905962558,
-      "validation_minus_train": 0.08895612825099974
+      "validation_minus_train": 0.08895612825099974,
+      "test_rmse": 0.9273330994192298
     },
     {
       "dimension": 5,
@@ -69,7 +72,8 @@
       "best_epoch": 37,
       "train_rmse": 1.3546187321328511,
       "validation_rmse": 1.3759932847656942,
-      "validation_minus_train": 0.021374552632843047
+      "validation_minus_train": 0.021374552632843047,
+      "test_rmse": 1.3624407750085101
     },
     {
       "dimension": 10,
@@ -77,7 +81,8 @@
       "best_epoch": 14,
       "train_rmse": 0.821542487070939,
       "validation_rmse": 0.9419158413530287,
-      "validation_minus_train": 0.12037335428208973
+      "validation_minus_train": 0.12037335428208973,
+      "test_rmse": 0.9428615884809874
     },
     {
       "dimension": 10,
@@ -85,7 +90,8 @@
       "best_epoch": 35,
       "train_rmse": 0.8147337186177276,
       "validation_rmse": 0.9246015499796197,
-      "validation_minus_train": 0.10986783136189215
+      "validation_minus_train": 0.10986783136189215,
+      "test_rmse": 0.9255870643527615
     },
     {
       "dimension": 10,
@@ -93,7 +99,8 @@
       "best_epoch": 25,
       "train_rmse": 1.3585291534242951,
       "validation_rmse": 1.3798348636831392,
-      "validation_minus_train": 0.02130571025884409
+      "validation_minus_train": 0.02130571025884409,
+      "test_rmse": 1.3666384354421346
     },
     {
       "dimension": 20,
@@ -101,7 +108,8 @@
       "best_epoch": 12,
       "train_rmse": 0.7931752710027259,
       "validation_rmse": 0.9466519979223724,
-      "validation_minus_train": 0.15347672691964653
+      "validation_minus_train": 0.15347672691964653,
+      "test_rmse": 0.9467886185997577
     },
     {
       "dimension": 20,
@@ -109,7 +117,8 @@
       "best_epoch": 43,
       "train_rmse": 0.7449103626691149,
       "validation_rmse": 0.9202799340061298,
-      "validation_minus_train": 0.17536957133701492
+      "validation_minus_train": 0.17536957133701492,
+      "test_rmse": 0.9227049643756056
     },
     {
       "dimension": 20,
@@ -117,7 +126,8 @@
       "best_epoch": 20,
       "train_rmse": 1.359148623173125,
       "validation_rmse": 1.3788478401646167,
-      "validation_minus_train": 0.019699216991491797
+      "validation_minus_train": 0.019699216991491797,
+      "test_rmse": 1.3669635662319977
     },
     {
       "dimension": 50,
@@ -125,7 +135,8 @@
       "best_epoch": 11,
       "train_rmse": 0.7141487011609917,
       "validation_rmse": 0.9555955020030418,
-      "validation_minus_train": 0.24144680084205006
+      "validation_minus_train": 0.24144680084205006,
+      "test_rmse": 0.949699361278006
     },
     {
       "dimension": 50,
@@ -133,7 +144,8 @@
       "best_epoch": 34,
       "train_rmse": 0.7204366898771151,
       "validation_rmse": 0.9230502193819036,
-      "validation_minus_train": 0.2026135295047885
+      "validation_minus_train": 0.2026135295047885,
+      "test_rmse": 0.921541616605021
     },
     {
       "dimension": 50,
@@ -141,8 +153,9 @@
       "best_epoch": 23,
       "train_rmse": 1.3559738292795418,
       "validation_rmse": 1.3776417088472208,
-      "validation_minus_train": 0.021667879567679016
+      "validation_minus_train": 0.021667879567679016,
+      "test_rmse": 1.3645749837327246
     }
   ],
-  "duration_seconds": 27.98399999999674
+  "duration_seconds": 24.18800000000192
 }

@@ -2,6 +2,7 @@ import csv
 import tempfile
 import unittest
 from pathlib import Path
+from unittest.mock import patch
 
 import numpy as np
 
@@ -55,11 +56,38 @@ class RecommenderTests(unittest.TestCase):
             with (output / 'results.csv').open(newline='', encoding='utf-8') as f:
                 rows = list(csv.DictReader(f))
             self.assertEqual(len(rows), 12)
-            self.assertNotIn('test_rmse', rows[0])
+            self.assertIn('test_rmse', rows[0])
             self.assertTrue(np.isfinite(summary['selection']['test_rmse']))
             self.assertTrue((output / 'summary.json').is_file())
-            for name in ('validation_grid.png', 'dimension_regularization.png', 'training_curves.png'):
+            for name in ('validation_grid.png', 'dimension_regularization.png', 'test_grid.png', 'training_curves.png'):
                 self.assertTrue((output / name).is_file())
+
+    def test_all_grid_models_fit_before_any_test_prediction(self):
+        fitted, predictions = [], []
+
+        class FakeModel:
+            def __init__(self, nu, ni, dim, reg, seed, learning_rate):
+                self.dim, self.reg = dim, reg
+
+            def fit(self, users, items, ratings, train, validation, **kwargs):
+                fitted.append((self.dim, self.reg))
+                validation_rmse = float(self.dim + self.reg)
+                return {'best_epoch': 1, 'train_rmse': 1.0, 'validation_rmse': validation_rmse,
+                        'history': [{'epoch': 1, 'train_rmse': 1.0, 'validation_rmse': validation_rmse}]}
+
+            def predict(self, users, items):
+                predictions.append(len(fitted))
+                return np.full(len(users), 3.0)
+
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp); data = root / 'u.data'
+            data.write_text(''.join(f'{u}\t{i}\t{1 + (u + i) % 5}\t0\n'
+                                    for u in range(1, 5) for i in range(1, 21)), encoding='utf-8')
+            with patch('src.experiments.MatrixFactorization', FakeModel):
+                summary = run(data, root / 'results', epochs=1)
+        self.assertEqual(len(fitted), 12)
+        self.assertEqual(predictions, [12] * 12)
+        self.assertEqual((summary['selection']['dimension'], summary['selection']['regularization']), (5, .01))
 
 
 if __name__ == '__main__':

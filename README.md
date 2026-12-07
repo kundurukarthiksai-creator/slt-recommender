@@ -2,6 +2,8 @@
 
 This project studies how latent dimension and L2 regularization affect held-out rating prediction on MovieLens 100K. A dot-product matrix-factorization model is trained with mini-batch stochastic gradient descent (SGD); a global training-mean predictor is included as a baseline.
 
+Karthik's individual project report is available as a [PDF](report/Karthik_MovieLens_Project_Report.pdf) and an [editable Word document](report/Karthik_MovieLens_Project_Report.docx).
+
 ## Data
 
 The dataset is **not included in this repository**. Download MovieLens 100K from [GroupLens](https://grouplens.org/datasets/movielens/100k/) and read its accompanying license and usage conditions. The program accepts either the downloaded `ml-100k.zip` or the extracted `ml-100k/u.data` file. The dataset contains 100,000 observed ratings, 943 users, and 1,682 movies. Missing ratings are not treated as negative examples.
@@ -33,7 +35,7 @@ The default run tests dimensions 5, 10, 20, and 50 and regularization values 0.0
 
 ## Experimental protocol
 
-For each user, 20% of ratings, rounded down, are reserved for test. One eighth of the remaining development ratings are used for validation; the rest train the models. The grid and the stopping epoch are selected by validation RMSE. The held-out test set is evaluated only after selection, once for the selected model and once for the global-mean baseline. No test metric appears in the parameter grid.
+For each user, 20% of ratings, rounded down, are reserved for test. One eighth of the remaining development ratings are used for validation; the rest train the models. The grid and stopping epoch are selected by validation RMSE. Only after the winning configuration is fixed do we evaluate the global-mean baseline and the 12 fitted configurations on the held-out test set. The test-grid results and plot are descriptive, exploratory comparisons; they are not used to reselect the winner. Once these test scores have been inspected, that same test set should not be used to select further models.
 
 The predictor is the user/item latent-vector dot product, without bias parameters. The training objective is the mean, over observed training pairs, of half the squared residual plus half the regularization coefficient times the squared user and item vector norms. Since the penalty is applied for every observed pair, it is weighted by user/item observation counts. Each mini-batch uses starting parameter values and accumulates gradients for repeated users and movies. The underlying optimization is nonconvex, and early stopping does not certify a global optimum.
 
@@ -41,10 +43,10 @@ Reported RMSE clips predictions to the dataset's 1–5 rating range; SGD uses ra
 
 ## Outputs
 
-- `results/results.csv`: training and validation RMSE at each grid configuration's selected epoch and their gap.
+- `results/results.csv`: training and validation RMSE at each configuration's validation-selected epoch, their gap, and the corresponding post-selection exploratory test RMSE.
 - `results/summary.json`: split counts, settings, selected configuration, selected test RMSE, and the baseline test RMSE.
 - `results/best_curve.csv`: epoch-by-epoch training and validation RMSE for the selected configuration.
-- `results/validation_grid.png`, `results/dimension_regularization.png`, and `results/training_curves.png`: plots of the validation search and selected training history.
+- `results/validation_grid.png`, `results/dimension_regularization.png`, `results/test_grid.png`, and `results/training_curves.png`: plots of the validation search, post-selection test comparison, and selected training history.
 
 These results describe one random split and should not be interpreted as a generalization theorem. This is an experimental rating-prediction project; it does not evaluate ranked recommendation quality.
 

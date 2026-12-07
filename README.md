@@ -1,4 +1,8 @@
-# MovieLens Matrix-Factorization Recommender
+# CSE 598 Statistical Learning Theory: MovieLens Recommender
+
+**Course:** CSE 598: Topic: Statistical Learning Theory, Fall 2026
+
+**Project team:** Karthik Venkata Sai Reddy Kunduru and Shiva Reddy Marri
 
 This project studies how latent dimension and L2 regularization affect held-out rating prediction on MovieLens 100K. A dot-product matrix-factorization model is trained with mini-batch stochastic gradient descent (SGD); a global training-mean predictor is included as a baseline.
 

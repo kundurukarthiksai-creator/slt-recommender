@@ -11,13 +11,13 @@ The checked project passed its local automated tests and the full MovieLens expe
 ## Environment and data
 
 - System Python: 3.12.10; no virtual environment was used.
-- NumPy 2.5.5; pandas 3.1.2; scikit-learn 1.9.1; Matplotlib 3.11.2.
+- NumPy 2.5.5; pandas 3.1.2; scikit-learn 1.9.1; Matplotlib 3.11.2; certifi 2026.10.23.
 - Dataset: MovieLens 100K, 100,000 ratings, 943 users, and 1,682 movies.
 - Verified `u.data` SHA-256: `06416e597f82b7342361e41163890c81036900f418ad91315590814211dca490`.
 - Training / validation / test counts: 70,700 / 9,667 / 19,633; the sets are disjoint and cover all ratings.
 - All 943 users occur in every split. Forty-six test ratings involve movies absent from training; their zero-vector predictions are clipped to 1.
 - Loading the downloaded ZIP and the extracted `u.data` returned identical user IDs, item IDs, and ratings.
-- The dataset is excluded from the repository. The README links to [GroupLens](https://grouplens.org/datasets/movielens/100k/) and describes how to provide it separately.
+- The dataset is excluded from the repository. `python -m src.download_data` downloads it from [GroupLens](https://grouplens.org/datasets/movielens/100k/) with certificate, hostname, archive, and rating-file checksum verification.
 
 ## Experiment reproduction
 
@@ -46,7 +46,7 @@ The 50-factor, λ = 0.1 model has an exploratory test RMSE of 0.9215, slightly b
 
 ## Automated and independent checks
 
-The command `python -m unittest discover -s tests -v` passed **8 tests** on system Python. The suite covers:
+The command `python -m unittest discover -s tests -v` passed **17 tests** on system Python. The suite covers:
 
 - Reproducible, disjoint, complete per-user splits.
 - RMSE clipping and shape validation.
@@ -56,14 +56,17 @@ The command `python -m unittest discover -s tests -v` passed **8 tests** on syst
 - Correct accumulation of repeated user/item updates from frozen batch parameters.
 - A generated-data end-to-end run that writes the grid, summaries, and four figures.
 - A selection-order test verifying all 12 models are fitted before any test prediction.
+- Verified TLS and hostname settings, refusal of HTTP downgrade redirects, archive and ratings checksums, and size limits.
+- Reuse of a valid existing download and preservation of invalid or concurrently created files without explicit replacement.
+- Cleanup after failed downloads and replacement only after the new archive passes verification.
 
 An independent finite-difference check of the mini-batch gradient, including repeated user/item indices, agreed with the implementation to a maximum absolute error of approximately 1.24 × 10⁻¹¹. The MovieLens file contains no duplicate user–movie pairs. The validation-selected checkpoints and saved grid values were independently checked against the run.
 
-A fresh anonymous clone of the public GitHub repository passed all eight tests using system Python. The [GitHub Actions workflow](https://github.com/kundurukarthiksai-creator/slt-recommender/actions) also runs the suite on Python 3.12 for pushes and pull requests; the [run testing the robustness fixes](https://github.com/kundurukarthiksai-creator/slt-recommender/actions/runs/47941236803) passed.
+A fresh anonymous clone of the previous public version passed all eight tests using system Python. The updated 17-test suite passed locally. The [GitHub Actions workflow](https://github.com/kundurukarthiksai-creator/slt-recommender/actions) runs the suite on Python 3.12 for pushes and pull requests.
 
 ## Report and repository checks
 
-- The individual project report is 12 pages and contains the seven requested elements: title/authors, introduction, problem, methodology, results, conclusions/future work, and references.
+- The final project report is 12 pages and contains the seven requested elements: title/authors, introduction, problem, methodology, results, conclusions/future work, and references. It lists Shiva Reddy Marri and Karthik Venkata Sai Reddy Kunduru as authors.
 - All 12 validation scores, 12 test scores, the selected-model metrics, and the baseline in the report match the saved experiment to displayed precision.
 - The report’s four embedded experiment figures match the generated project figures.
 - The public repository and its README and report links were reachable without signing in. The README identifies the course, the project, and both team members.
@@ -74,12 +77,12 @@ A fresh anonymous clone of the public GitHub repository passed all eight tests u
 - The experiment uses one historical dataset, one split, one initialization seed, a limited parameter grid, and a simple global-mean baseline. These tests do not establish a formal generalization guarantee or performance on a different dataset.
 - Test-grid results were exposed only after validation selection and are exploratory. A new holdout is needed for further test-driven model selection.
 - Dependency requirements use version ranges; exact byte-for-byte reproduction on other machines or versions is not guaranteed.
-- On the test computer, direct command-line HTTPS requests to the GroupLens ZIP failed certificate verification. No TLS verification bypass was used. The experiments were run with the already downloaded, checksum-verified dataset; browser download behavior was not established by this check.
+- On the test computer, Python's default certificate store did not verify the GroupLens connection. The project downloader resolves this for its own HTTPS request using the `certifi` trust bundle while keeping certificate and hostname verification enabled. The system-wide certificate configuration was not changed.
 
 ## Key files
 
 - [Project README](README.md)
-- [Individual project report (PDF)](report/Karthik_MovieLens_Project_Report.pdf)
+- [Final project report (PDF)](report/Final_MovieLens_Project_Report.pdf)
 - [Grid results](results/results.csv) and [full summary](results/summary.json)
 - [Validation grid figure](results/validation_grid.png), [test grid figure](results/test_grid.png), and [training curves](results/training_curves.png)
 - [Source code](src/) and [automated tests](tests/test_recommender.py)

@@ -6,11 +6,11 @@
 
 This project studies how latent dimension and L2 regularization affect held-out rating prediction on MovieLens 100K. A dot-product matrix-factorization model is trained with mini-batch stochastic gradient descent (SGD); a global training-mean predictor is included as a baseline.
 
-Karthik's individual project report is available as a [PDF](report/Karthik_MovieLens_Project_Report.pdf) and an [editable Word document](report/Karthik_MovieLens_Project_Report.docx).
+The final project report is available as a [PDF](report/Final_MovieLens_Project_Report.pdf) and an [editable Word document](report/Final_MovieLens_Project_Report.docx).
 
 ## Data
 
-The dataset is **not included in this repository**. Download MovieLens 100K from [GroupLens](https://grouplens.org/datasets/movielens/100k/) and read its accompanying license and usage conditions. The program accepts either the downloaded `ml-100k.zip` or the extracted `ml-100k/u.data` file. The dataset contains 100,000 observed ratings, 943 users, and 1,682 movies. Missing ratings are not treated as negative examples.
+The dataset is **not included in this repository**. MovieLens 100K is available from [GroupLens](https://grouplens.org/datasets/movielens/100k/); read its accompanying license and usage conditions. The program accepts either the downloaded `ml-100k.zip` or the extracted `ml-100k/u.data` file. The dataset contains 100,000 observed ratings, 943 users, and 1,682 movies. Missing ratings are not treated as negative examples.
 
 ## Setup
 
@@ -21,9 +21,23 @@ python -m pip install -r requirements.txt
 python -m unittest discover -s tests -v
 ```
 
+Download the data with:
+
+```powershell
+python -m src.download_data
+```
+
+The downloader saves `data/ml-100k.zip`, verifies the HTTPS certificate and hostname using the `certifi` trust bundle, and checks the archive and rating-file SHA-256 hashes. It reuses an existing valid archive. If an existing file is invalid, it is preserved unless `--force` is supplied; a replacement is installed only after verification. It does not change the system's certificate settings.
+
 ## Run the study
 
-From the repository root, replacing the path with your download location:
+From the repository root, after using the downloader:
+
+```powershell
+python -m src.experiments --data data/ml-100k.zip
+```
+
+Alternatively, replace the path below with an existing download:
 
 ```powershell
 python -m src.experiments --data "C:\path\to\ml-100k\u.data"
